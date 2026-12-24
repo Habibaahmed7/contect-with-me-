@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>قصة: رحلة عمر</title>
+    <link rel="stylesheet" href="chat.css">
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #fff;
+      color: #222;
+      text-align: center;
+      padding: 30px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    h1 {
+      color: #444;
+    }
+
+    img {
+      max-width: 90%;
+      height: 300px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .text {
+      font-size: 24px;
+      margin: 20px;
+    }
+
+    .controls {
+      margin-top: 20px;
+    }
+
+    .controls button {
+      padding: 12px 24px;
+      margin: 10px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      background-color: #6c63ff;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* أزرار الجانب */
+    .side-buttons {
+      position: fixed;
+      top: 50%;
+      left: 10px;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .side-buttons button {
+      background-color: #f39c12;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* الوضع الغامق */
+    .dark-mode {
+      background-color: #121212;
+      color: #f5f5f5;
+    }
+
+    .dark-mode h1 {
+      color: #ddd;
+    }
+
+    .dark-mode .controls button {
+      background-color: #9b59b6;
+    }
+
+    .dark-mode .side-buttons button {
+      background-color: #27ae60;
+    }
+  </style>
+</head>
+<body>
+  <!-- أزرار الجانب -->
+  <div class="side-buttons">
+    <button onclick="increaseFont()">🔠 تكبير الخط</button>
+    <button onclick="decreaseFont()">🔡 تصغير الخط</button>
+    <button onclick="toggleBrightness()">🌓 تغيير الإضاءة</button>
+  </div>
+
+  <h1>قصة: رحلة عمر</h1>
+  <img id="story-img" src="" alt="">
+  <div class="text" id="story-text"></div>
+
+  <div class="controls">
+    <button onclick="prev()">السابق</button>
+    <button onclick="read()">🔊 استمع</button>
+    <button onclick="next()">التالي</button>
+    <button onclick="goHome()">🏠 الصفحة الرئيسية</button>
+  </div>
+  <div class="footer-note">
+      تصميم برمجي تعليمي - موجه لذوي الاحتياجات الخاصة ضمن مسابقة الجامعات 2025
+    </div>
+
+  <script>
+    const story = [
+      {
+        img: "image/8.png",
+        text: "خرج عمر إلى الحديقة في صباح مشمس."
+      },
+      {
+        img: "image/9.png",
+        text: "رأى قطة صغيرة ترتعش تحت الشجرة."
+      },
+      {
+        img: "image/11.jpg",
+        text: "اقترب منها وقال: هل أنتِ جائعة؟"
+      },
+      {
+        img: "image/15.jpg",
+        text: "أحضر لها طعامًا وأصبحت صديقته الجديدة."
+      }
+    ];
+
+    let index = 0;
+    let fontSize = 24;
+    let isDark = false;
+
+    function update() {
+      document.getElementById("story-img").src = story[index].img;
+      document.getElementById("story-text").innerText = story[index].text;
+    }
+
+    function next() {
+      if (index < story.length - 1) {
+        index++;
+        update();
+      }
+    }
+
+    function prev() {
+      if (index > 0) {
+        index--;
+        update();
+      }
+    }
+
+    function read() {
+      const utterance = new SpeechSynthesisUtterance(story[index].text);
+      utterance.lang = "ar-SA";
+      speechSynthesis.cancel(); // لإيقاف القراءة السابقة
+      speechSynthesis.speak(utterance);
+    }
+
+    function increaseFont() {
+      fontSize += 2;
+      document.getElementById("story-text").style.fontSize = fontSize + "px";
+    }
+
+    function decreaseFont() {
+      fontSize = Math.max(16, fontSize - 2);
+      document.getElementById("story-text").style.fontSize = fontSize + "px";
+    }
+
+    function toggleBrightness() {
+      document.body.classList.toggle("dark-mode");
+      isDark = !isDark;
+    }
+
+    function goHome() {
+      window.location.href = "index.html"; // عدّل هذا إذا كانت صفحتك الرئيسية باسم مختلف
+    }
+
+    update();
+  </script>
+</body>
+</html>

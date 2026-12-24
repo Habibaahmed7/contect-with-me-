@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>قصص للأطفال</title>
+    <link rel="stylesheet" href="chat.css">
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f2f2f2;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      position: relative;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      color: #333;
+    }
+
+    .stories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.03);
+    }
+
+    .card img {
+      width: 80%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .card h3 {
+      margin: 10px;
+      font-size: 1.2em;
+      color: #444;
+    }
+
+    /* زر الخروج */
+    .exit-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .exit-btn:hover {
+      background-color: #c0392b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- زر الخروج -->
+  <button class="exit-btn" onclick="exitApp()">خروج</button>
+
+  <h1>اختر قصة للاستماع إليها</h1>
+
+  <div class="stories">
+    <div class="card" onclick="openStory('story1.html')">
+      <img src="image/8.png" alt="قصة 1">
+      <h3>رحلة عمر</h3>
+    </div>
+    <div class="card" onclick="openStory('story2.html')">
+      <img src="image/9.png" alt="قصة 2">
+      <h3>القطة الصغيرة</h3>
+    </div>
+    <div class="card" onclick="openStory('story3.html')">
+      <img src="image/10.jpg" alt="قصة 3">
+      <h3>البطل الصغير</h3>
+    </div>
+    <div class="card" onclick="openStory('story4.html')">
+      <img src="image/12.png" alt="قصة 4">
+      <h3>الزهرة الحزينة</h3>
+    </div>
+    <div class="card" onclick="openStory('story5.html')">
+      <img src="image/15.png" alt="قصة 5">
+      <h3>رحلة إلى القمر</h3>
+    </div>
+    <div class="card" onclick="openStory('story6.html')">
+      <img src="image/13.png" alt="قصة 6">
+      <h3>صديقي الأرنب</h3>
+    </div>
+  </div>
+  <div class="footer-note">
+      تصميم برمجي تعليمي - موجه لذوي الاحتياجات الخاصة ضمن مسابقة الجامعات 2025
+    </div>
+
+  <script>
+    function openStory(link) {
+      window.location.href = link;
+    }
+
+    function exitApp() {
+      // يمكنك تغييره حسب المشروع، مثلاً:
+      // window.close();  ← يعمل فقط في بعض المتصفحات
+      // أو العودة إلى صفحة رئيسية أخرى:
+      window.location.href = 'index.html'; // عدّلي الرابط حسب الحاجة
+    }
+  </script>
+
+</body>
+</html>

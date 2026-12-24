@@ -1,0 +1,54 @@
+body {
+  font-family: 'Cairo', sans-serif;
+  background-color: #f7f7f7;
+  direction: rtl;
+  text-align: right;
+  padding: 20px;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+#chatBox {
+  height: 300px;
+  overflow-y: scroll;
+  border: 1px solid #ccc;
+  padding: 10px;
+  margin-bottom: 15px;
+}
+
+.input-area {
+  display: flex;
+  gap: 10px;
+}
+
+input[type="text"] {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+button {
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background-color: #00a0e9;
+  color: white;
+}
+
+button:hover {
+  background-color: #007bb5;
+}
+
+.support-icons p {
+  font-size: 14px;
+  color: #444;
+}

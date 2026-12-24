@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>تمييز المشاعر</title>
+  <link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+  <style>
+   body {
+  background: #f0f8ff;
+  font-family: 'Cairo', sans-serif;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+.container {
+  margin: 30px auto;
+  background-color: #ffffff;
+  border-radius: 20px;
+  padding: 30px;
+  max-width: 900px;
+  box-shadow: 0 0 10px #aaa;
+}
+
+.media-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.emotion-img, #signGif {
+  max-width: 280px;
+  width: 100%;
+  border-radius: 20px;
+  border: 2px solid #ddd;
+}
+
+.btn-emotion, .nav-btn {
+  width: 180px;
+  margin: 8px;
+  font-size: 20px;
+  padding: 10px;
+}
+
+#happyFace {
+  display: none;
+  font-size: 60px;
+  margin-top: 10px;
+  color: green;
+  animation: pop 0.4s ease-in-out;
+}
+
+video {
+  width: 300px;
+  max-width: 100%;
+  border: 2px solid #555;
+  border-radius: 10px;
+  margin: 20px auto;
+  display: block;
+}
+
+.footer-note {
+  text-align: center;
+  margin-top: 40px;
+  font-size: 14px;
+  color: #666;
+}
+
+@keyframes pop {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+
+  </style>
+</head>
+<body>
+  <!-- زر الخروج -->
+  <div class="text-left m-3">
+    <a href="index.html" class="btn btn-danger">خروج للصفحة الرئيسية</a>
+  </div>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <a class="navbar-brand" href="#">تمييز المشاعر</a>
+  </nav>
+
+  <div class="container">
+    <h2 id="question">🎭 ما هو الشعور في هذه الصورة؟</h2>
+  
+<div class="media-section">
+  <img id="emotionImage" class="emotion-img" src="" alt="صورة شعور">
+  <img id="signGif" alt="لغة الإشارة" />
+</div>
+
+  
+    <div id="buttons" class="mt-4"></div>
+
+    <h4 id="feedback" class="mt-3"></h4>
+    <div id="happyFace">😊</div>
+
+    <div class="mt-4">
+      <button class="btn btn-secondary nav-btn" onclick="prevEmotion()">السابق</button>
+      <button class="btn btn-secondary nav-btn" onclick="nextEmotion()">التالي</button>
+    </div>
+
+    <div class="mt-4">
+      <button class="btn btn-primary" onclick="readQuestion()">🔊 اقرأ السؤال</button>
+      <button class="btn btn-secondary" onclick="stopReading()">⏹️ أوقف الصوت</button>
+      <button class="btn btn-info" onclick="repeatReading()">🔁 أعد القراءة</button>
+    </div>
+
+    <div class="mt-5">
+      <h4>🎥 عبّر عن الشعور بالكاميرا</h4>
+      <video id="webcam" autoplay playsinline></video>
+    </div>
+  </div>
+
+  <audio id="correctSound" src="aud/0XK1pCziCIQ.mp3"></audio>
+  <audio id="wrongSound" src="aud/tyLu0Z0jSRY.mp3"></audio>
+
+  <div class="footer-note mt-4">
+    تصميم برمجي تعليمي - موجه لذوي الاحتياجات الخاصة ضمن مسابقة الجامعات 2025
+  </div>
+
+  <script>
+    const emotions = [
+      {
+        img: "image/4.png",
+        correct: "سعيد",
+        options: ["سعيد", "غاضب", "حزين"],
+        question: "ما هو الشعور في هذه الصورة؟",
+        signGif: "signs/happy.gif"
+      },
+      {
+        img: "image/5.png",
+        correct: "حزين",
+        options: ["سعيد", "غاضب", "حزين"],
+        question: "ماذا يشعر ؟",
+        signGif: "signs/sad.gif"
+      },
+      {
+        img: "image/7.jpg",
+        correct: "أحمر",
+        options: ["أحمر", "أصفر", "أزرق"],
+        question: "ما هو اللون الظاهر في الصورة؟",
+        signGif: "signs/red.gif"
+      },
+      {
+        audio: "aud/word-horse.mp3",
+        correct: "حصان",
+        options: ["كلب", "قطة", "حصان"],
+        question: "ما الكلمة التي تم نطقها؟",
+        signGif: "signs/horse.gif"
+      },
+      {
+        img: "image/6.png",
+        correct: "غاضب",
+        options: ["غاضب", "سعيد", "متفاجئ"],
+        question: "ما هو الشعور الظاهر في الصورة؟",
+        signGif: "signs/angry.gif"
+      }
+    ];
+
+    let currentIndex = 0;
+    let lastSpokenText = "";
+
+    const emotionImage = document.getElementById("emotionImage");
+    const questionText = document.getElementById("question");
+    const feedback = document.getElementById("feedback");
+    const correctSound = document.getElementById("correctSound");
+    const wrongSound = document.getElementById("wrongSound");
+    const buttonsContainer = document.getElementById("buttons");
+    const happyFace = document.getElementById("happyFace");
+    const signGif = document.getElementById("signGif");
+
+    function speak(text, callback = null) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ar-SA';
+        window.speechSynthesis.cancel();
+        utterance.onend = () => {
+          if (callback) callback();
+        };
+        window.speechSynthesis.speak(utterance);
+        lastSpokenText = text;
+      } else {
+        if (callback) callback();
+      }
+    }
+
+    function readQuestion() {
+      const question = emotions[currentIndex].question + " " + emotions[currentIndex].options.join("، ");
+      speak(question);
+    }
+
+    function stopReading() {
+      window.speechSynthesis.cancel();
+    }
+
+    function repeatReading() {
+      if (lastSpokenText) speak(lastSpokenText);
+    }
+
+    function getEmoji(text) {
+      if (text.includes("سعيد")) return "😃";
+      if (text.includes("غاضب")) return "😡";
+      if (text.includes("حزين")) return "😢";
+      if (text.includes("متفاجئ")) return "😲";
+      return "";
+    }
+
+    function checkAnswer(answer, correct) {
+      if (answer === correct) {
+        feedback.innerText = "أحسنت! ✔️";
+        correctSound.play();
+        happyFace.style.display = "block";
+      } else {
+        feedback.innerText = "❌ حاول مرة أخرى";
+        wrongSound.play();
+        happyFace.style.display = "none";
+      }
+    }
+
+    function handleAnswerClick(answer, correct) {
+      speak(answer, () => checkAnswer(answer, correct));
+    }
+
+    function loadEmotion(index) {
+      const emotion = emotions[index];
+      feedback.innerText = "";
+      happyFace.style.display = "none";
+      buttonsContainer.innerHTML = "";
+
+      // صورة الشعور
+      if (emotion.img) {
+        emotionImage.style.display = "block";
+        emotionImage.src = emotion.img;
+      } else {
+        emotionImage.style.display = "none";
+      }
+
+      // صوت (في حالة ملف صوت)
+      if (emotion.audio) {
+        const audio = new Audio(emotion.audio);
+        audio.play().catch(e => console.log("خطأ في تشغيل الصوت:", e));
+      }
+
+      // نص السؤال
+      questionText.innerText = emotion.question;
+
+      // صورة بلغة الإشارة
+      if (emotion.signGif) {
+        signGif.style.display = "block";
+        signGif.src = emotion.signGif;
+      } else {
+        signGif.style.display = "none";
+      }
+
+      // أزرار الخيارات
+      emotion.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "btn btn-primary btn-emotion";
+        btn.innerText = option + " " + getEmoji(option);
+        btn.onclick = () => handleAnswerClick(option, emotion.correct);
+        buttonsContainer.appendChild(btn);
+      });
+    }
+
+    function nextEmotion() {
+      currentIndex = (currentIndex + 1) % emotions.length;
+      loadEmotion(currentIndex);
+    }
+
+    function prevEmotion() {
+      currentIndex = (currentIndex - 1 + emotions.length) % emotions.length;
+      loadEmotion(currentIndex);
+    }
+
+    // تشغيل الكاميرا
+    const video = document.getElementById("webcam");
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => video.srcObject = stream)
+      .catch(err => {
+        console.log("فشل في تشغيل الكاميرا", err);
+      });
+
+    // عند بدء الصفحة
+    loadEmotion(currentIndex);
+  </script>
+
+</body>
+</html>
